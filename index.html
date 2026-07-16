@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOLDING — Оптовые поставки пива для бизнеса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#343333;
+  --bg-deep:#2a2929;
+  --bg-card:#3d3c3b;
+  --bg-card-hover:#454443;
+  --gold:#DAAD27;
+  --gold-dark:#b8901c;
+  --gold-soft:rgba(218,173,39,.12);
+  --text:#f2f0ec;
+  --muted:#aaa69f;
+  --line:rgba(255,255,255,.08);
+  --display:'Inter',sans-serif;
+  --body:'Inter',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --radius:16px;
+  --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--gold)}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1.15;font-weight:800;letter-spacing:.005em}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:16px}
+.section{padding:96px 0}
+.section-lead{color:var(--muted);max-width:640px;font-size:17px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:14px;font-weight:600;padding:14px 30px;border:1px solid transparent;border-radius:999px;cursor:pointer;transition:all .25s ease;white-space:nowrap}
+.btn-gold{background:var(--gold);color:#221d0c}
+.btn-gold:hover{background:var(--gold-dark);transform:translateY(-2px);box-shadow:0 10px 28px rgba(218,173,39,.28)}
+.btn-ghost{background:transparent;color:var(--text);border-color:rgba(255,255,255,.28)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm{padding:10px 20px;font-size:13px}
+
+/* ---------- header ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(42,41,41,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.14em;text-transform:uppercase}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:14px;color:var(--muted);letter-spacing:.04em;transition:color .2s;position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--gold);transition:width .25s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+@media(max-width:900px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:140px 0 80px;
+  background:
+    radial-gradient(1100px 600px at 78% 40%, rgba(218,173,39,.10), transparent 60%),
+    radial-gradient(900px 700px at 10% 90%, rgba(0,0,0,.5), transparent 60%),
+    linear-gradient(180deg,#2c2b2a 0%, var(--bg) 100%);
+}
+.hero::before{content:"";position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 120px);
+  pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(38px,5.5vw,64px);font-weight:800;margin-bottom:20px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero-sub{font-size:19px;color:var(--muted);max-width:520px;margin-bottom:36px}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:40px;margin-top:56px;flex-wrap:wrap}
+.stat{font-family:var(--mono)}
+.stat b{display:block;font-size:26px;color:var(--gold);font-weight:500}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* beer glass */
+.glass-wrap{display:flex;justify-content:center;position:relative;perspective:900px}
+#mug3d{width:min(440px,100%);height:480px;display:none;cursor:grab;filter:drop-shadow(0 30px 60px rgba(0,0,0,.5)) drop-shadow(0 0 70px rgba(218,173,39,.18))}
+#mug3d.on{display:block}
+.glass-wrap.has3d .glass{display:none}
+@media(max-width:900px){#mug3d{height:340px}}
+.glass{position:relative;width:230px;height:360px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.55)) drop-shadow(0 0 60px rgba(218,173,39,.15))}
+.glass-body{position:absolute;inset:0;border-radius:14px 14px 26px 26px;
+  background:linear-gradient(105deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 30%, rgba(255,255,255,.02) 60%, rgba(255,255,255,.12));
+  border:2px solid rgba(255,255,255,.22);overflow:hidden}
+.beer{position:absolute;left:6px;right:6px;bottom:6px;top:16%;border-radius:8px 8px 20px 20px;overflow:hidden;
+  background:linear-gradient(180deg,#e8b93a 0%,#d9a625 35%,#c08c15 100%)}
+.beer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.25),transparent 35%,transparent 70%,rgba(120,80,0,.25))}
+.foam{position:absolute;left:0;right:0;top:8%;height:11%;background:linear-gradient(180deg,#fdf8ec,#f0e6cd);border-radius:10px;z-index:2}
+.foam::before,.foam::after{content:"";position:absolute;background:#fdf8ec;border-radius:50%}
+.foam::before{width:56px;height:26px;top:-13px;left:14px}
+.foam::after{width:70px;height:30px;top:-15px;right:20px}
+.bubble{position:absolute;bottom:-12px;border-radius:50%;background:rgba(255,255,255,.5);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-300px);opacity:0}}
+.glass-handle{position:absolute;right:-52px;top:22%;width:64px;height:150px;border:12px solid rgba(255,255,255,.2);border-left:none;border-radius:0 40px 40px 0}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .glass-wrap{order:-1}
+  .glass{width:160px;height:250px}
+  .glass-handle{right:-40px;width:46px;height:100px;border-width:9px}
+}
+
+/* ---------- about ---------- */
+.about{background:var(--bg-deep);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.about p{color:var(--muted);margin-bottom:16px}
+.about strong{color:var(--text)}
+.about-points{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.point{display:flex;gap:18px;padding:22px 24px;border-bottom:1px solid var(--line);transition:background .25s}
+.point:last-child{border-bottom:none}
+.point:hover{background:var(--gold-soft)}
+.point .n{font-family:var(--mono);color:var(--gold);font-size:13px;padding-top:3px}
+.point h3{font-size:17px;margin-bottom:4px}
+.point p{font-size:14px;color:var(--muted);margin:0}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
+
+/* ---------- catalog ---------- */
+.catalog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-6px);border-color:rgba(218,173,39,.5);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card-visual{height:200px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent);position:relative;overflow:hidden}
+.card-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;transition:transform .5s ease}
+.card:hover .card-photo{transform:scale(1.06)}
+.card-visual::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(42,41,41,.35) 0%,transparent 40%,rgba(61,60,59,.9) 100%);pointer-events:none}
+.card-tag{z-index:3}
+.keg{width:92px;height:118px;border-radius:14px;position:relative;background:linear-gradient(90deg,#4a4948,#6b6a68 30%,#565553 70%,#3f3e3d);border:1px solid rgba(255,255,255,.15)}
+.keg::before,.keg::after{content:"";position:absolute;left:8px;right:8px;height:7px;border-radius:4px;background:rgba(0,0,0,.35)}
+.keg::before{top:20px}.keg::after{bottom:20px}
+.keg .cap{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:32px;height:12px;border-radius:4px;background:var(--gold)}
+.bottle{width:44px;height:132px;position:relative}
+.bottle .b-body{position:absolute;bottom:0;width:100%;height:88px;border-radius:8px 8px 5px 5px;background:linear-gradient(90deg,#6d4a12,#9c6f1e 40%,#5c3d0e)}
+.bottle .b-neck{position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:52px;background:linear-gradient(90deg,#5c3d0e,#8a621a);border-radius:4px 4px 0 0}
+.bottle .b-label{position:absolute;bottom:26px;left:0;right:0;height:32px;background:var(--gold);opacity:.9}
+.pint{width:70px;height:120px;position:relative}
+.pint .p-body{position:absolute;inset:0;border-radius:6px 6px 14px 14px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(180deg,#f3e9cf 0 14%, #e0af2c 14% 100%);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);transform:scaleY(-1) scaleY(-1)}
+.card-tag{position:absolute;top:14px;left:14px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(218,173,39,.45);padding:4px 12px;border-radius:999px;background:rgba(42,41,41,.7)}
+.card-body{padding:24px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:20px;margin-bottom:6px}
+.card .desc{font-size:14px;color:var(--muted);margin-bottom:18px;flex:1}
+.specs{font-family:var(--mono);font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px;margin-bottom:18px;display:grid;gap:6px}
+.specs div{display:flex;justify-content:space-between}
+.specs b{color:var(--text);font-weight:500}
+.card .btn{width:100%}
+@media(max-width:960px){.catalog-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.catalog-grid{grid-template-columns:1fr}}
+
+/* ---------- why us ---------- */
+.why{background:var(--bg-deep);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:48px}
+.why-item{background:var(--bg-deep);padding:34px 26px;transition:background .25s}
+.why-item:hover{background:#31302f}
+.why-item svg{width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.6;margin-bottom:18px}
+.why-item h3{font-size:17px;margin-bottom:8px}
+.why-item p{font-size:14px;color:var(--muted)}
+@media(max-width:960px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.why-grid{grid-template-columns:1fr}}
+
+/* ---------- logistics ---------- */
+.log-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:12px}
+.log-list{list-style:none;display:grid;gap:18px;margin-top:28px}
+.log-list li{display:flex;gap:14px;color:var(--muted);font-size:15px}
+.log-list li::before{content:"—";color:var(--gold);font-family:var(--mono)}
+.log-list b{color:var(--text)}
+.route-box{border:1px solid var(--line);background:var(--bg-card);padding:36px;font-family:var(--mono);border-radius:var(--radius)}
+.route-line{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.route-line:last-child{border:none}
+.route-line .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex-shrink:0;box-shadow:0 0 12px rgba(218,173,39,.6)}
+.route-line span{color:var(--muted)}
+.route-line b{color:var(--text);font-weight:500;margin-left:auto}
+@media(max-width:900px){.log-grid{grid-template-columns:1fr}}
+
+/* ---------- clients ---------- */
+.clients-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.client{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:14px;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:14px 26px;border-radius:999px;transition:all .25s}
+.client:hover{color:var(--gold);border-color:rgba(218,173,39,.5);transform:translateY(-2px)}
+
+/* ---------- contact ---------- */
+.contact{background:
+  radial-gradient(800px 400px at 85% 20%, rgba(218,173,39,.08), transparent 60%),
+  var(--bg-deep);
+  border-top:1px solid var(--line)}
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;margin-top:8px}
+.contact-info{display:grid;gap:26px;align-content:start;margin-top:24px}
+.ci{border-left:2px solid var(--gold);padding-left:18px}
+.ci span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.ci a{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.01em;transition:color .2s}
+.ci a:hover{color:var(--gold)}
+.messengers{display:flex;gap:12px;margin-top:6px}
+.form{background:var(--bg-card);border:1px solid var(--line);padding:38px;border-radius:var(--radius)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.field input,.field textarea{width:100%;background:var(--bg-deep);border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--text);padding:13px 15px;font-family:var(--body);font-size:15px;transition:border-color .2s;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:110px}
+.form .btn{width:100%;margin-top:8px}
+.form-note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+.form-success{display:none;text-align:center;padding:60px 20px}
+.form-success h3{color:var(--gold);font-size:24px;margin-bottom:10px}
+.form-success p{color:var(--muted)}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+footer{background:#242323;border-top:1px solid var(--line);padding:56px 0 32px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:44px}
+.footer-grid p{color:var(--muted);font-size:14px;margin-top:14px;max-width:300px}
+.footer-grid h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.footer-grid ul{list-style:none;display:grid;gap:10px}
+.footer-grid ul a{font-size:14px;color:var(--muted);transition:color .2s}
+.footer-grid ul a:hover{color:var(--text)}
+.footer-bottom{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#777}
+@media(max-width:800px){.footer-grid{grid-template-columns:1fr 1fr}}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="container nav">
+    <a href="#" class="logo">HOL<span>DING</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">О компании</a></li>
+      <li><a href="#catalog">Ассортимент</a></li>
+      <li><a href="#why">Преимущества</a></li>
+      <li><a href="#logistics">Логистика</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-gold btn-sm">Запросить прайс</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">Оптовые поставки · B2B</div>
+      <h1>Оптовые поставки пива <em>от Holding</em></h1>
+      <p class="hero-sub">Надёжный партнёр для баров, ресторанов и дистрибьюторов. Стабильные объёмы, конкурентные цены, собственная логистика.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-gold">Запросить коммерческое предложение</a>
+        <a href="#catalog" class="btn btn-ghost">Смотреть ассортимент</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>500+</b><span>заведений-партнёров</span></div>
+        <div class="stat"><b>12 лет</b><span>на рынке HoReCa</span></div>
+        <div class="stat"><b>24 ч</b><span>доставка по региону</span></div>
+      </div>
+    </div>
+    <div class="glass-wrap" id="glassWrap">
+      <div id="mug3d"></div>
+      <div class="glass">
+        <div class="glass-body">
+          <div class="beer" id="beer"></div>
+          <div class="foam"></div>
+        </div>
+        <div class="glass-handle"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section about" id="about">
+  <div class="container about-grid">
+    <div class="reveal">
+      <div class="eyebrow">О компании</div>
+      <h2>Поставщик, на которого можно строить бизнес</h2>
+      <p><strong>Holding</strong> — оптовый поставщик пива для сегмента HoReCa и дистрибуции. Мы работаем только с юридическими лицами и выстраиваем долгосрочные партнёрские отношения.</p>
+      <p>Наша задача — чтобы у вашего бара, ресторана или сети никогда не заканчивался ходовой ассортимент. Стабильные поставки, прозрачные условия и объёмные скидки — основа нашей модели.</p>
+    </div>
+    <div class="about-points reveal">
+      <div class="point">
+        <div class="n">01</div>
+        <div><h3>Оптовые объёмы</h3><p>Кеги, бутылки и банки — от паллеты до полной фуры. Резерв объёмов под контракт.</p></div>
+      </div>
+      <div class="point">
+        <div class="n">02</div>
+        <div><h3>Стабильные поставки</h3><p>Собственные склады и запас продукции. График поставок фиксируется в договоре.</p></div>
+      </div>
+      <div class="point">
+        <div class="n">03</div>
+        <div><h3>Конкурентные цены</h3><p>Прямые контракты с пивоварнями. Прогрессивная шкала скидок от объёма.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="section" id="catalog">
+  <div class="container">
+    <div class="eyebrow">Ассортимент</div>
+    <h2>Каталог продукции</h2>
+    <p class="section-lead">Основные позиции для оптовых заказов. Полный прайс-лист с актуальными ценами и условиями отгрузки — по запросу.</p>
+
+    <div class="catalog-grid">
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="Светлый лагер в бокале" src="https://commons.wikimedia.org/wiki/Special:FilePath/Glass%20of%20beer%20at%20Kappeli.jpg?width=700" onerror="this.remove()"><span class="card-tag">Lager</span><div class="keg"><div class="cap"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Premium Lager</h3>
+          <p class="desc">Флагманский светлый лагер. Самая оборачиваемая позиция для баров и ресторанов.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Кеги 30 / 50 л</b></div>
+            <div><span>Крепость</span><b>4.8% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="IPA в бокале" src="https://commons.wikimedia.org/wiki/Special:FilePath/Glass%20of%20beer%20at%20Fat%20Lizard%20terrace%20in%20June%202023.jpg?width=700" onerror="this.remove()"><span class="card-tag">IPA</span><div class="keg"><div class="cap"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Session IPA</h3>
+          <p class="desc">Охмелённый, но питкий IPA для крафтовых карт. Стабильный спрос в барах.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Кеги 20 / 30 л</b></div>
+            <div><span>Крепость</span><b>5.5% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="Тёмный стаут" src="https://commons.wikimedia.org/wiki/Special:FilePath/Lemke%20dunkel%20beer%20in%20glass.jpg?width=700" onerror="this.remove()"><span class="card-tag">Stout</span><div class="keg"><div class="cap"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Dry Stout</h3>
+          <p class="desc">Плотный тёмный стаут с кофейным профилем. Позиция для расширения пивной карты.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Кеги 20 / 30 л</b></div>
+            <div><span>Крепость</span><b>4.6% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="Бутылочное пиво" src="https://commons.wikimedia.org/wiki/Special:FilePath/3Monts-Btl-and-Gls.jpg?width=700" onerror="this.remove()"><span class="card-tag">Lager</span><div class="bottle"><div class="b-neck"></div><div class="b-body"></div><div class="b-label"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Export Bottle</h3>
+          <p class="desc">Бутылочный лагер для ресторанов и розничной дистрибуции. Паллетная отгрузка.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Бутылка 0.5 л × 20</b></div>
+            <div><span>Крепость</span><b>5.0% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="Пшеничное пиво" src="https://commons.wikimedia.org/wiki/Special:FilePath/Ayinger%20Br%C3%A4uweisse%20at%20restaurant%20Jano.jpg?width=700" onerror="this.remove()"><span class="card-tag">Weizen</span><div class="keg"><div class="cap"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Weissbier</h3>
+          <p class="desc">Нефильтрованное пшеничное. Классика немецкого стиля для летних террас.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Кеги 30 / 50 л</b></div>
+            <div><span>Крепость</span><b>5.2% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-visual"><img class="card-photo" loading="lazy" alt="Безалкогольное пиво в бутылках" src="https://commons.wikimedia.org/wiki/Special:FilePath/Brooklyn%20Special%20Effects.jpg?width=700" onerror="this.remove()"><span class="card-tag">Non-Alco</span><div class="bottle"><div class="b-neck"></div><div class="b-body"></div><div class="b-label"></div></div></div>
+        <div class="card-body">
+          <h3>Holding Zero</h3>
+          <p class="desc">Безалкогольный лагер — растущая категория для ресторанов и сетей.</p>
+          <div class="specs">
+            <div><span>Тара</span><b>Бутылка 0.33 л × 24</b></div>
+            <div><span>Крепость</span><b>0.0% ABV</b></div>
+            <div><span>Цена</span><b>по запросу</b></div>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Запросить цену</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section why" id="why">
+  <div class="container">
+    <div class="eyebrow">Преимущества</div>
+    <h2>Почему с нами работают</h2>
+    <div class="why-grid">
+      <div class="why-item reveal">
+        <svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7zM7 17a2 2 0 100 4 2 2 0 000-4zM17 17a2 2 0 100 4 2 2 0 000-4z"/></svg>
+        <h3>Быстрая доставка</h3>
+        <p>Собственный автопарк. Доставка по региону в течение 24 часов с момента подтверждения заказа.</p>
+      </div>
+      <div class="why-item reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M6 8h9a3 3 0 010 6H8a3 3 0 000 6h10"/></svg>
+        <h3>Оптовые цены</h3>
+        <p>Прогрессивные скидки от объёма и фиксация цены в рамках контракта на поставку.</p>
+      </div>
+      <div class="why-item reveal">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9M10 20V5M14 20v-9M18 20V7"/></svg>
+        <h3>Широкий ассортимент</h3>
+        <p>Лагеры, IPA, стауты, пшеничное и безалкогольные позиции — под любой формат заведения.</p>
+      </div>
+      <div class="why-item reveal">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z M8.5 12l2.5 2.5 4.5-4.5"/></svg>
+        <h3>Стабильная цепочка поставок</h3>
+        <p>Складские запасы и резервирование объёмов гарантируют, что продукт всегда в наличии.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGISTICS -->
+<section class="section" id="logistics">
+  <div class="container">
+    <div class="eyebrow">Логистика</div>
+    <h2>Доставка и условия работы</h2>
+    <div class="log-grid">
+      <div class="reveal">
+        <p class="section-lead">Мы выстроили логистику под потребности бизнеса: регулярные маршруты, соблюдение температурного режима и предсказуемые сроки.</p>
+        <ul class="log-list">
+          <li><span><b>Регионы доставки:</b> областной центр и вся область; межрегиональные поставки — по контракту.</span></li>
+          <li><span><b>Сроки:</b> 24 часа по городу, 48–72 часа по области.</span></li>
+          <li><span><b>Работа с бизнесом:</b> договор поставки, отсрочка платежа для постоянных партнёров, полный пакет документов.</span></li>
+          <li><span><b>Минимальный заказ:</b> от 2 кег или 1 паллеты бутылочной продукции.</span></li>
+        </ul>
+      </div>
+      <div class="route-box reveal">
+        <div class="route-line"><div class="dot"></div><span>Город / областной центр</span><b>24 ч</b></div>
+        <div class="route-line"><div class="dot"></div><span>Область</span><b>48 ч</b></div>
+        <div class="route-line"><div class="dot"></div><span>Соседние регионы</span><b>72 ч</b></div>
+        <div class="route-line"><div class="dot"></div><span>Контрактные поставки</span><b>по графику</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section class="section why">
+  <div class="container">
+    <div class="eyebrow">Партнёры</div>
+    <h2>Нам доверяют заведения города</h2>
+    <div class="clients-row reveal">
+      <div class="client">Bar &amp; Barrel</div>
+      <div class="client">Gastropub №1</div>
+      <div class="client">Craft Corner</div>
+      <div class="client">Ресторан «Пивная площадь»</div>
+      <div class="client">Beer Point</div>
+      <div class="client">Сеть «Хмель»</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section contact" id="contact">
+  <div class="container">
+    <div class="eyebrow">Контакты</div>
+    <h2>Получить оптовое предложение</h2>
+    <p class="section-lead">Оставьте заявку — менеджер отдела оптовых продаж свяжется с вами в течение рабочего дня и подготовит персональное предложение.</p>
+
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <div class="ci">
+          <span>Телефон отдела продаж</span>
+          <a href="tel:+70000000000">+7 (000) 000-00-00</a>
+        </div>
+        <div class="ci">
+          <span>E-mail</span>
+          <a href="mailto:sales@holding-beer.com">sales@holding-beer.com</a>
+        </div>
+        <div class="ci">
+          <span>Мессенджеры</span>
+          <div class="messengers">
+            <a href="#" class="btn btn-ghost btn-sm">WhatsApp</a>
+            <a href="#" class="btn btn-ghost btn-sm">Telegram</a>
+          </div>
+        </div>
+        <div class="ci">
+          <span>График работы</span>
+          <a href="#contact">Пн–Пт, 9:00–18:00</a>
+        </div>
+      </div>
+
+      <div class="form reveal">
+        <div id="formFields">
+          <div class="form-row">
+            <div class="field"><label for="f-name">Имя</label><input id="f-name" type="text" placeholder="Иван Петров" required></div>
+            <div class="field"><label for="f-company">Компания</label><input id="f-company" type="text" placeholder="ООО «Бар и Ко»" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="f-phone">Телефон</label><input id="f-phone" type="tel" placeholder="+7 (___) ___-__-__" required></div>
+            <div class="field"><label for="f-email">E-mail</label><input id="f-email" type="email" placeholder="you@company.com" required></div>
+          </div>
+          <div class="field"><label for="f-msg">Сообщение</label><textarea id="f-msg" placeholder="Какие позиции и объёмы вас интересуют?"></textarea></div>
+          <button class="btn btn-gold" onclick="submitForm()">Получить оптовое предложение</button>
+          <p class="form-note">Отправляя заявку, вы соглашаетесь с политикой обработки персональных данных.</p>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <h3>Заявка отправлена</h3>
+          <p>Спасибо! Менеджер отдела оптовых продаж свяжется с вами в течение рабочего дня.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="logo">HOL<span>DING</span></a>
+        <p>Оптовый поставщик пива для баров, ресторанов и дистрибьюторов. Работаем только с юридическими лицами.</p>
+      </div>
+      <div>
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#about">О компании</a></li>
+          <li><a href="#catalog">Ассортимент</a></li>
+          <li><a href="#logistics">Логистика</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <ul>
+          <li><a href="tel:+70000000000">+7 (000) 000-00-00</a></li>
+          <li><a href="mailto:sales@holding-beer.com">sales@holding-beer.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Документы</h4>
+        <ul>
+          <li><a href="#">Реквизиты компании</a></li>
+          <li><a href="#">Политика конфиденциальности</a></li>
+          <li><a href="#">Договор поставки</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Holding. Все права защищены.</span>
+      <span>Продукция предназначена для лиц старше 18 лет. Чрезмерное употребление алкоголя вредит вашему здоровью.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// sticky header shadow
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 10);
+});
+
+// ---------- 3D beer mug in hero (Three.js), CSS glass as fallback ----------
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function initMug3D() {
+  if (!window.THREE) return false;
+  const box = document.getElementById('mug3d');
+  const wrap = document.getElementById('glassWrap');
+  try {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    box.classList.add('on');
+    wrap.classList.add('has3d');
+
+    const W = () => box.clientWidth, H = () => box.clientHeight;
+    renderer.setSize(W(), H());
+    box.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, W() / H(), 0.1, 100);
+    camera.position.set(0, 0.6, 6.2);
+    camera.lookAt(0, 0, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const key = new THREE.DirectionalLight(0xfff3d6, 1.0);
+    key.position.set(4, 6, 5);
+    scene.add(key);
+    const gold = new THREE.PointLight(0xDAAD27, 1.1, 20);
+    gold.position.set(-4, 1.5, 3);
+    scene.add(gold);
+    const rim = new THREE.DirectionalLight(0x8899ff, 0.35);
+    rim.position.set(-3, 2, -4);
+    scene.add(rim);
+
+    const mug = new THREE.Group();
+    scene.add(mug);
+
+    // glass walls
+    const glassMat = new THREE.MeshPhongMaterial({
+      color: 0xdfe6ea, transparent: true, opacity: 0.18,
+      shininess: 120, specular: 0xffffff, side: THREE.DoubleSide, depthWrite: false
+    });
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.8, 2.6, 48, 1, true), glassMat);
+    mug.add(glass);
+    const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.78, 0.14, 48), glassMat);
+    bottom.position.y = -1.3;
+    mug.add(bottom);
+
+    // beer
+    const beerMat = new THREE.MeshPhongMaterial({
+      color: 0xDAAD27, emissive: 0x8a6410, emissiveIntensity: 0.35,
+      transparent: true, opacity: 0.92, shininess: 90
+    });
+    const beerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.74, 2.15, 48), beerMat);
+    beerMesh.position.y = -0.12;
+    mug.add(beerMesh);
+
+    // foam cap
+    const foamMat = new THREE.MeshPhongMaterial({ color: 0xfdf6e6, shininess: 10 });
+    const foam = new THREE.Group();
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.9, 0.28, 48), foamMat);
+    foam.add(cap);
+    for (let i = 0; i < 26; i++) {
+      const r = 0.10 + Math.random() * 0.14;
+      const blob = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), foamMat);
+      const a = Math.random() * Math.PI * 2, d = Math.random() * 0.8;
+      blob.position.set(Math.cos(a) * d, 0.10 + Math.random() * 0.12, Math.sin(a) * d);
+      foam.add(blob);
+    }
+    foam.position.y = 1.05;
+    mug.add(foam);
+
+    // handle
+    const handle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.13, 18, 40, Math.PI),
+      new THREE.MeshPhongMaterial({ color: 0xcfd6da, transparent: true, opacity: 0.35, shininess: 120, specular: 0xffffff })
+    );
+    handle.position.set(1.02, 0, 0);
+    handle.rotation.z = -Math.PI / 2;
+    mug.add(handle);
+
+    // rising bubbles
+    const bubbleMat = new THREE.MeshPhongMaterial({ color: 0xfff1c4, transparent: true, opacity: 0.75 });
+    const bubbles = [];
+    for (let i = 0; i < 30; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.018 + Math.random() * 0.035, 8, 8), bubbleMat);
+      resetBubble(b, true);
+      bubbles.push(b);
+      mug.add(b);
+    }
+    function resetBubble(b, randomY) {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * 0.62;
+      b.position.set(Math.cos(a) * d, randomY ? -1.1 + Math.random() * 2 : -1.1, Math.sin(a) * d);
+      b.userData.v = 0.006 + Math.random() * 0.012;
+    }
+
+    mug.position.y = -0.1;
+
+    // mouse tilt + slow spin
+    let tx = 0, ty = 0;
+    if (!reducedMotion) {
+      window.addEventListener('mousemove', e => {
+        tx = (e.clientX / window.innerWidth - 0.5);
+        ty = (e.clientY / window.innerHeight - 0.5);
+      });
+    }
+    let spin = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!reducedMotion) {
+        spin += 0.004;
+        bubbles.forEach(b => {
+          b.position.y += b.userData.v;
+          if (b.position.y > 0.85) resetBubble(b, false);
+        });
+      }
+      mug.rotation.y += ((tx * 0.9 + spin) - mug.rotation.y) * 0.06;
+      mug.rotation.x += ((ty * 0.35) - mug.rotation.x) * 0.06;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = W() / H();
+      camera.updateProjectionMatrix();
+      renderer.setSize(W(), H());
+    });
+    return true;
+  } catch (e) {
+    box.classList.remove('on');
+    wrap.classList.remove('has3d');
+    return false;
+  }
+}
+
+// CSS bubbles only if 3D failed
+if (!initMug3D()) {
+  const beer = document.getElementById('beer');
+  if (beer && !reducedMotion) {
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 3 + Math.random() * 6;
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = (5 + Math.random() * 90) + '%';
+      b.style.animationDuration = (2.5 + Math.random() * 4) + 's';
+      b.style.animationDelay = (Math.random() * 4) + 's';
+      beer.appendChild(b);
+    }
+  }
+}
+
+// reveal on scroll
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// lead form (demo submit)
+function submitForm() {
+  const required = ['f-name','f-company','f-phone','f-email'];
+  let ok = true;
+  required.forEach(id => {
+    const el = document.getElementById(id);
+    el.style.borderColor = el.value.trim() ? '' : '#d9534f';
+    if (!el.value.trim()) ok = false;
+  });
+  if (!ok) return;
+  document.getElementById('formFields').style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+}
+</script>
+</body>
+</html>
